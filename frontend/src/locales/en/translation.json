@@ -1833,7 +1833,35 @@
     "redirecting": "Opening rack…",
     "rackNotFound": "This rack was not found. It may have been deleted.",
     "networkError": "Network error. Please try again.",
-    "goToCellars": "Go to Cellars"
+    "goToCellars": "Go to Cellars",
+    "bottle": {
+      "linkTitle": "Link NFC Tag",
+      "linkDescription": "Write this bottle's URL to an NFC sticker. Tapping the sticker will open this bottle directly.",
+      "currentlyLinked": "This bottle already has an NFC tag linked.",
+      "manualInstructions": "Use a free NFC writer app (e.g. \"NFC Tools\") to write the URL shown above to your NTAG213 sticker. Tapping the sticker will then open this bottle automatically.",
+      "redirecting": "Opening bottle…",
+      "bottleNotFound": "This bottle was not found. It may have been removed.",
+      "scanTitle": "Scan NFC Tags",
+      "scanDescription": "Hold your phone near each bottle's NFC sticker to identify it.",
+      "scanReady": "Ready to scan",
+      "scanActive": "Scanning — hold phone near tag",
+      "scanPermissionDenied": "NFC permission denied. Please enable NFC in your browser settings.",
+      "scanNotSupported": "NFC scanning is not available on this device or browser.",
+      "scannedBottles": "Scanned bottles",
+      "noBottlesScanned": "No bottles scanned yet.",
+      "removeFromList": "Remove",
+      "auditTitle": "Rack Inventory Audit",
+      "auditDescription": "Scan every bottle in the rack to find missing or misplaced bottles.",
+      "auditFound": "Found",
+      "auditMissing": "Missing",
+      "auditOrphan": "Not in this rack",
+      "auditFinish": "Finish Audit",
+      "auditLoadError": "Could not load rack inventory.",
+      "bulkScanTitle": "Scan Bottles",
+      "bulkScanDescription": "Hold your phone near each bottle's NFC sticker. Scanned bottles are added to your selection.",
+      "addToSelection": "Add to Selection",
+      "doneScanning": "Done Scanning"
+    }
   },
   "room": {
     "title": "Room View",
@@ -2120,7 +2148,8 @@
     "deleteSkipped_other": "{{count}} bottles were skipped: they were already gone, or not yours to delete.",
     "deleteWhere": "Changed your mind? Undo brings them all back now, or restore them later from the cellar menu (⋮) → Recently deleted.",
     "deleteUndo": "Undo",
-    "pickAction": "Pick list"
+    "pickAction": "Pick list",
+    "nfcScanAction": "Scan NFC"
   },
   "trash": {
     "menuItem": "Recently deleted",

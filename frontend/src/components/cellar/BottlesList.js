@@ -23,6 +23,7 @@ const BulkAddToListModal = lazy(() => import('../BulkAddToListModal'));
 const AddToPickListModal = lazy(() => import('../AddToPickListModal'));
 const BulkDeleteModal = lazy(() => import('../BulkDeleteModal'));
 const DrinkOneModal = lazy(() => import('../DrinkOneModal'));
+const BulkNfcScanModal = lazy(() => import('../BulkNfcScanModal'));
 
 // The select-mode bar's actions, in display order. Each opens one modal; all
 // of them reuse the single-bottle operations server-side and report skipped
@@ -40,6 +41,9 @@ const BULK_ACTIONS = [
   // A wine list takes bottles only from cellars its maker owns (routes/wineLists).
   { key: 'list',     icon: '📋', label: 'bulk.listAction', ownerOnly: true },
   { key: 'delete',   icon: '🗑️', label: 'bulk.deleteAction', danger: true },
+  // Scan NFC tags to add bottles to the selection — no backend call needed
+  // until the user picks an action from the existing bulk bar.
+  { key: 'nfc-scan', icon: '📡', label: 'bulk.nfcScanAction' },
 ];
 
 // The bottle list of the cellar page, in the list view or the card view.
@@ -432,6 +436,19 @@ export default function BottlesList({ bottles, rackMap, cellarId, hasMore, loadi
             rackedCount={[...selectedIds].filter(x => rackMap.has(String(x))).length}
             onClose={closeAction}
             onDone={finishAction}
+          />
+        )}
+        {bulkAction === 'nfc-scan' && (
+          <BulkNfcScanModal
+            onClose={closeAction}
+            onAddToSelection={(bottleIds) => {
+              setSelectedIds(prev => {
+                const next = new Set(prev);
+                bottleIds.forEach(id => next.add(id));
+                return next;
+              });
+              closeAction();
+            }}
           />
         )}
         {drinkGroup && (

@@ -845,6 +845,11 @@ function CellarRacks() {
                 {t('audit.openBtn', 'Audit')}
               </button>
             )}
+            {rack.slots.length > 0 && (
+              <button type="button" role="menuitem" onClick={() => { setToolsOpen(false); navigate(`/cellars/${id}/racks/${rack._id}/audit`); }}>
+                📡 {t('nfc.bottle.auditTitle')}
+              </button>
+            )}
           </div>
         </>
       )}

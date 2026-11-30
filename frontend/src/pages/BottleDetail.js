@@ -3,7 +3,7 @@ import { lazy } from '../utils/lazyWithReload';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
-import { getBottle, consumeBottle, setBottleDefaultImage, undoBottle, openBottle, restoreBottle, markBottleArrived } from '../api/bottles';
+import { getBottle, consumeBottle, setBottleDefaultImage, undoBottle, openBottle, restoreBottle, markBottleArrived, updateBottle } from '../api/bottles';
 import { TRASH_DAYS } from '../utils/trash';
 import { withinRestoreWindow } from '../utils/restoreWindow';
 import { bottleNoticeName } from '../components/BottleUndoNotice';
@@ -50,6 +50,7 @@ const RecommendWineModal = lazy(() => import('../components/RecommendWineModal')
 const AddMoreBottlesModal = lazy(() => import('../components/AddMoreBottlesModal'));
 const AddToPickListModal = lazy(() => import('../components/AddToPickListModal'));
 const BarcodeScanModal = lazy(() => import('../components/BarcodeScanModal'));
+const NfcBottleLinkModal = lazy(() => import('../components/NfcBottleLinkModal'));
 
 function BottleDetail() {
   const { t, i18n } = useTranslation();
@@ -136,6 +137,8 @@ function BottleDetail() {
   const [addMoreOpen, setAddMoreOpen] = useState(false);
   const [pickOpen, setPickOpen] = useState(false);
   const [barcodeOpen, setBarcodeOpen] = useState(false);
+  const [nfcOpen, setNfcOpen] = useState(false);
+  const [nfcError, setNfcError] = useState(null);
   const [addMoreMsg, setAddMoreMsg] = useState(null); // success banner after "Add more bottles"
   const [reportWineOpen, setReportWineOpen] = useState(false);
   const [reportDefaultReason, setReportDefaultReason] = useState(null);
@@ -411,6 +414,11 @@ function BottleDetail() {
       {canEdit && !user?.isDemo && (
         <button className="bd-overflow-item" role="menuitem" onClick={() => { setBarcodeOpen(true); setBdMoreOpen(false); }}>
           <span aria-hidden="true">📷</span> {bottle?.barcode ? t('barcodeScan.titleChange', 'Change barcode') : t('barcodeScan.title', 'Add barcode')}
+        </button>
+      )}
+      {canEdit && (
+        <button className="bd-overflow-item" role="menuitem" onClick={() => { setNfcOpen(true); setBdMoreOpen(false); }}>
+          <span aria-hidden="true">📡</span> {bottle?.rfidTag ? t('nfc.bottle.linkTitle') : t('nfc.bottle.linkTitle')}
         </button>
       )}
       {canMove && (
@@ -962,6 +970,31 @@ function BottleDetail() {
               setAddMoreMsg(code ? t('barcodeScan.saved', 'Barcode saved: {{code}}', { code }) : t('barcodeScan.removed', 'Barcode removed.'));
             }}
           />
+        )}
+
+        {nfcOpen && bottle && (
+          <NfcBottleLinkModal
+            bottle={bottle}
+            onCancel={() => { setNfcOpen(false); setNfcError(null); }}
+            onSave={async (rfidTag) => {
+              setNfcError(null);
+              try {
+                const res = await updateBottle(apiFetch, bottle._id, { rfidTag });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                  setNfcError(data.error || t('racks.errors.nfc'));
+                  return;
+                }
+                setBottle((prev) => ({ ...prev, rfidTag: data.bottle?.rfidTag ?? null }));
+                setNfcOpen(false);
+              } catch {
+                setNfcError(t('nfc.networkError'));
+              }
+            }}
+          />
+        )}
+        {nfcError && (
+          <p className="alert alert-error" style={{ margin: '0.5rem 0' }}>{nfcError}</p>
         )}
 
         {reportWineOpen && bottle?.wineDefinition && (

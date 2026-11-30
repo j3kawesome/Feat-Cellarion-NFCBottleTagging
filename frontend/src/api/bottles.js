@@ -218,3 +218,8 @@ export const confirmImport = (apiFetch, data) =>
     headers: JSON_HEADERS,
     body: JSON.stringify(data),
   });
+
+// Resolve a bottle ID written to an NFC sticker → { bottleId, cellarId, wineName, ... }
+// Used by NfcBottleRedirect and BulkNfcScanPanel to identify a tapped tag.
+export const resolveNfcBottle = (apiFetch, bottleId) =>
+  apiFetch(`/api/bottles/nfc/${bottleId}`);

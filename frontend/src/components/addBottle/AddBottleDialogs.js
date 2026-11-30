@@ -16,7 +16,7 @@ import { afterPopupEntryGone } from '../../utils/useBackToClose';
  */
 export default function AddBottleDialogs({
   customFieldNotice, setCustomFieldNotice, finishAdd, t, placePrompt, leavePlacePrompt, navigate,
-  cellarId,
+  cellarId, nfcPrompt, leaveNfcPrompt,
 }) {
   const placeAt = useLocation().state?.placeAt || null;
   useEffect(() => {
@@ -47,6 +47,37 @@ export default function AddBottleDialogs({
                 onClick={() => { setCustomFieldNotice(null); afterPopupEntryGone(finishAdd); }}
               >
                 {t('common.close')}
+              </button>
+            </div>
+          </DialogBox>
+        </div>
+      )}
+
+      {/* Post-add NFC tagging offer — skippable, shown as the last step before
+          leaving. "Link now" goes to the bottle detail page where the NFC modal
+          is already wired; "Skip" goes straight to the cellar list. */}
+      {nfcPrompt && (
+        <div className="modal-overlay" onClick={leaveNfcPrompt}>
+          <DialogBox
+            className="modal-box"
+            onClick={e => e.stopPropagation()}
+            onClose={leaveNfcPrompt}
+            label={t('nfc.bottle.linkTitle')}
+          >
+            <h2>{t('nfc.bottle.linkTitle')}</h2>
+            <p style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)' }}>
+              {t('nfc.bottle.linkDescription')}
+            </p>
+            <div className="modal-actions">
+              <button type="button" className="btn btn-secondary" onClick={leaveNfcPrompt}>
+                {t('addBottle.placePrompt.notNow')}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => navigate(`/cellars/${cellarId}/bottles/${nfcPrompt.bottleId}`)}
+              >
+                {t('nfc.bottle.linkTitle')}
               </button>
             </div>
           </DialogBox>

@@ -181,6 +181,38 @@ router.use(requireAuth);
 // without the header nothing changes.
 router.use(idempotency);
 
+// GET /api/racks/:id/inventory — the bottles currently placed in a rack, with
+// enough info for the NFC audit page to compare expected vs scanned.
+// Returns: { rack: { _id, name }, expected: [{ bottleId, position, wineName, producer, vintage, rfidTag }] }
+// Viewer access required (same gate as reading the rack detail).
+router.get('/:id/inventory', async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid ID' });
+    const rack = await Rack.findOne({ _id: req.params.id, deletedAt: null })
+      .populate({
+        path: 'slots.bottle',
+        select: 'wineDefinition vintage rfidTag',
+        populate: { path: 'wineDefinition', select: 'name producer' },
+      });
+    if (!rack) return res.status(404).json({ error: 'Rack not found' });
+    if (!(await rackAccess(req, res, rack, 'viewer', 'Not authorized to view this rack'))) return;
+    const expected = rack.slots
+      .filter(s => s.bottle)
+      .map(s => ({
+        bottleId: s.bottle._id,
+        position: s.position,
+        wineName: s.bottle.wineDefinition?.name || null,
+        producer: s.bottle.wineDefinition?.producer || null,
+        vintage: s.bottle.vintage || null,
+        rfidTag: s.bottle.rfidTag || null,
+      }));
+    res.json({ rack: { _id: rack._id, name: rack.name }, expected });
+  } catch (err) {
+    console.error('Rack inventory error:', err);
+    res.status(500).json({ error: 'Failed to load rack inventory' });
+  }
+});
+
 // GET /api/racks?cellar=:id  — list racks for a cellar (owner, editor, viewer)
 // ?summary=1: each slot carries only its bottle id — the racks' names, shapes
 // and what sits where, which is all the cellar page, the add-bottle "place

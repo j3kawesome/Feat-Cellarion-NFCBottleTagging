@@ -683,6 +683,10 @@ const UPDATABLE_FIELDS = [
   // page's "Add barcode"); the add sets it from the scan. Not in the MCP
   // update_bottle schema.
   'barcode',
+  // NFC sticker linked to this bottle. Empty string or null is treated as
+  // "unlink" (stored as undefined so the sparse unique index allows re-use).
+  // Not in the MCP update_bottle schema.
+  'rfidTag',
 ];
 
 // Normalize a value for change detection: Date objects and ISO-ish strings
@@ -897,6 +901,9 @@ async function updateBottleFields(bottle, fields, req, { restoringPrev = false }
     if (key === 'peakFrom') value = peakFromYear;
     if (key === 'peakUntil') value = peakUntilYear;
     if (key === 'reservedUntil') value = reservedUntilYear;
+    // Empty string / null means "unlink the NFC tag"; store as undefined so the
+    // sparse unique index treats it as absent and allows the tag to be re-used.
+    if (key === 'rfidTag') value = value || undefined;
     apply(key, value);
   }
 

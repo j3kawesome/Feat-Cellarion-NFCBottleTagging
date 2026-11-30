@@ -78,3 +78,8 @@ export const updateRack = (apiFetch, rackId, data) =>
 
 export const resolveNfcRack = (apiFetch, rackId) =>
   apiFetch(`/api/racks/nfc/${rackId}`);
+
+// Fetch the bottles currently placed in a rack, for the NFC inventory audit.
+// Returns { rack: { _id, name }, expected: [{ bottleId, position, wineName, producer, vintage, rfidTag }] }
+export const getRackInventory = (apiFetch, rackId) =>
+  apiFetch(`/api/racks/${rackId}/inventory`);

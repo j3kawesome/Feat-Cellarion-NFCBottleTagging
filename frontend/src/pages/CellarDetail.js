@@ -686,6 +686,15 @@ function CellarDetail() {
                         <span aria-hidden="true">📥</span> {t('cellarDetail.importBottles')}
                       </Link>
                     )}
+                    {canEdit && (
+                      <Link
+                        to={`/cellars/${id}/nfc-scan`}
+                        className="more-menu-item"
+                        onClick={() => setMoreOpen(false)}
+                      >
+                        <span aria-hidden="true">📡</span> {t('nfc.bottle.bulkScanTitle')}
+                      </Link>
+                    )}
                     {cellar.userRole === 'owner' && (
                       <Link
                         to={`/export-cellar?cellar=${id}`}

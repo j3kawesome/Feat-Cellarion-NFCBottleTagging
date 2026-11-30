@@ -101,6 +101,13 @@ const bottleSchema = new mongoose.Schema({
     match: /^\d{8,14}$/,
     default: undefined
   },
+  // NFC sticker linked to this bottle. When set, tapping the sticker opens the
+  // bottle detail page. Globally unique across all bottles (sparse unique index).
+  // Set to undefined (not null) when unlinked so the sparse index allows re-use.
+  rfidTag: {
+    type: String,
+    default: undefined
+  },
   // Cellar management
   location: {
     type: String,
@@ -336,6 +343,7 @@ bottleSchema.index({ wineDefinition: 1 }); // For reverse lookup
 // small. A query uses it only when it states the filter: { $type: 'string' }
 // next to the code, as both services do.
 bottleSchema.index({ barcode: 1, wineDefinition: 1 }, { partialFilterExpression: { barcode: { $type: 'string' } } });
+bottleSchema.index({ rfidTag: 1 }, { unique: true, sparse: true });
 bottleSchema.index({ cellar: 1, vintage: 1 }); // For filtering by vintage
 bottleSchema.index({ cellar: 1, rating: 1 }); // For filtering by rating
 bottleSchema.index({ user: 1, vintage: 1 }); // For user-wide vintage queries

@@ -196,6 +196,9 @@ function AddBottle() {
   // in a cellar that has racks. Skippable, never blocking — "Not now" goes to
   // the cellar page, as an add into a cellar without racks does.
   const [placePrompt, setPlacePrompt] = useState(null);
+  // Post-add NFC tagging offer: { bottleId } for the first created bottle.
+  // Shown as the last step before leaving, so the user can tag with one tap.
+  const [nfcPrompt, setNfcPrompt] = useState(null);
   const imagesLinkedRef = useRef(false);
 
   // ── Scan result state ──
@@ -961,7 +964,16 @@ function AddBottle() {
   });
   const listPath = () => (onOrder && !addToHistory ? `/cellars/${cellarId}/on-order` : `/cellars/${cellarId}`);
   const goToCellarAdded = () => leaveTo(`/cellars/${cellarId}`);
-  const leavePlacePrompt = () => { setPlacePrompt(null); goToCellarAdded(); };
+  const leaveNfcPrompt = () => { setNfcPrompt(null); goToCellarAdded(); };
+  const showNfcPromptOrGo = () => {
+    const created = createdBottlesRef.current.filter(Boolean);
+    if (created.length > 0) {
+      setNfcPrompt({ bottleId: created[0]._id });
+    } else {
+      goToCellarAdded();
+    }
+  };
+  const leavePlacePrompt = () => { setPlacePrompt(null); showNfcPromptOrGo(); };
   // Leaving without saving (Cancel, the back link): back to the list it came
   // from too — a pushed copy of it would make the first Back land on the emptied
   // form. Bottles already saved (a save that stopped part-way) are said there.
@@ -1007,7 +1019,7 @@ function AddBottle() {
       setPlacePrompt({ ids: newIds, count: newIds.length });
       return;
     }
-    goToCellarAdded();
+    showNfcPromptOrGo();
   };
 
   // Create the bottle records that are still missing. wineRef is EITHER
@@ -1935,6 +1947,7 @@ function AddBottle() {
         customFieldNotice={customFieldNotice} setCustomFieldNotice={setCustomFieldNotice}
         finishAdd={finishAdd} t={t} placePrompt={placePrompt} leavePlacePrompt={leavePlacePrompt}
         navigate={navigate} cellarId={cellarId}
+        nfcPrompt={nfcPrompt} leaveNfcPrompt={leaveNfcPrompt}
       />
     </div>
   );

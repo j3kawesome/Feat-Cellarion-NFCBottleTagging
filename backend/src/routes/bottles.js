@@ -358,6 +358,35 @@ router.post('/', requireNonDemo, async (req, res) => {
 // /:id routes: Express would otherwise read "trash" as a bottle id.
 router.use(require('./bottlesBulk'));
 
+// GET /api/bottles/nfc/:id — resolve a bottle ID written to an NFC sticker
+// to the info needed for a client-side redirect to that bottle's detail page.
+// Requires auth so only logged-in users can follow NFC links. Non-members get
+// the same 404 as a missing bottle — this endpoint is not an existence oracle.
+router.get('/nfc/:id', async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) return res.status(400).json({ error: 'Invalid ID' });
+    const bottle = await Bottle.findById(req.params.id)
+      .select('cellar wineDefinition vintage status')
+      .populate('wineDefinition', 'name producer');
+    if (!bottle) return res.status(404).json({ error: 'Bottle not found' });
+    const cellar = await Cellar.findById(bottle.cellar).select('user members deletedAt');
+    if (!cellar || cellar.deletedAt || !getCellarRole(cellar, req.user.id)) {
+      return res.status(404).json({ error: 'Bottle not found' });
+    }
+    res.json({
+      bottleId: bottle._id,
+      cellarId: bottle.cellar,
+      wineName: bottle.wineDefinition?.name || null,
+      producer: bottle.wineDefinition?.producer || null,
+      vintage: bottle.vintage || null,
+      status: bottle.status,
+    });
+  } catch (err) {
+    console.error('NFC bottle lookup error:', err);
+    res.status(500).json({ error: 'Failed to look up bottle' });
+  }
+});
+
 // GET /api/bottles/:id - Get bottle details (owner, editor, or viewer of cellar)
 router.get('/:id', requireBottleAccess('viewer'), async (req, res) => {
   try {
@@ -636,6 +665,9 @@ router.put('/:id', requireBottleAccess('editor'), async (req, res) => {
     await bottle.populate(WINE_POPULATE);
     res.json({ bottle });
   } catch (error) {
+    if (error.code === 11000 && (error.keyPattern?.rfidTag || /rfidTag/.test(error.message || ''))) {
+      return res.status(409).json({ error: 'That NFC tag is already linked to another bottle. Unlink it there first.' });
+    }
     console.error('Update bottle error:', error);
     res.status(500).json({ error: 'Failed to update bottle' });
   }

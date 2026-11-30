@@ -73,6 +73,9 @@ const AdminMcp             = lazy(() => import('./pages/AdminMcp'));
 const AdminBridge          = lazy(() => import('./pages/AdminBridge'));
 const AdminBlogEditor      = lazy(() => import('./pages/AdminBlogEditor'));
 const NfcRedirect          = lazy(() => import('./pages/NfcRedirect'));
+const NfcBottleRedirect    = lazy(() => import('./pages/NfcBottleRedirect'));
+const NfcBulkScan          = lazy(() => import('./pages/NfcBulkScan'));
+const NfcInventoryAudit    = lazy(() => import('./pages/NfcInventoryAudit'));
 const Wishlist             = lazy(() => import('./pages/Wishlist'));
 const AddToWishlist        = lazy(() => import('./pages/AddToWishlist'));
 const PickLists            = lazy(() => import('./pages/PickLists'));
@@ -475,6 +478,36 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <Layout><NfcRedirect /></Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* NFC bottle redirect — tap a bottle sticker → open that bottle */}
+        <Route
+          path="/nfc/bottle/:bottleId"
+          element={
+            <ProtectedRoute>
+              <Layout><NfcBottleRedirect /></Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* NFC bulk scan — scan multiple bottle stickers, then act on the list */}
+        <Route
+          path="/cellars/:id/nfc-scan"
+          element={
+            <ProtectedRoute>
+              <Layout><NfcBulkScan /></Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* NFC inventory audit — scan a rack and find missing/orphan bottles */}
+        <Route
+          path="/cellars/:id/racks/:rackId/audit"
+          element={
+            <ProtectedRoute>
+              <Layout><NfcInventoryAudit /></Layout>
             </ProtectedRoute>
           }
         />
