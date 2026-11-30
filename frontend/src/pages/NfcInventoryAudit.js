@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import { getRackInventory } from '../api/racks';
 import { useNfcScanner } from '../hooks/useNfcScanner';
+import { isIOSBrowser } from '../utils/platformDetect';
+import { startBulkSession, endBulkSession, readBulkSession } from '../utils/nfcBulkSession';
 
 /**
  * /cellars/:id/racks/:rackId/audit — NFC inventory audit for a single rack.
@@ -23,6 +25,7 @@ function NfcInventoryAudit() {
   const { apiFetch } = useAuth();
   const navigate = useNavigate();
 
+  const ios = isIOSBrowser();
   const [rack, setRack] = useState(null);
   const [expected, setExpected] = useState([]); // [{ bottleId, position, wineName, producer, vintage, rfidTag }]
   const [loadError, setLoadError] = useState(null);
@@ -55,7 +58,26 @@ function NfcInventoryAudit() {
     });
   }, []);
 
-  const { supported, scanning, error: scannerError } = useNfcScanner({ active: !!rack, onTag: handleTag });
+  const { supported, scanning, error: scannerError } = useNfcScanner({ active: !!rack && !ios, onTag: handleTag });
+
+  // iOS: start the localStorage relay session on mount and hydrate on each return tap.
+  useEffect(() => {
+    if (!ios || !rack) return;
+    startBulkSession({ cellarId, returnPath: `/cellars/${cellarId}/racks/${rackId}/audit` });
+    const hydrate = () => {
+      const session = readBulkSession();
+      if (!session) return;
+      session.ids.forEach(id => handleTag(id));
+    };
+    hydrate();
+    document.addEventListener('visibilitychange', hydrate);
+    window.addEventListener('storage', hydrate);
+    return () => {
+      endBulkSession();
+      document.removeEventListener('visibilitychange', hydrate);
+      window.removeEventListener('storage', hydrate);
+    };
+  }, [ios, rack, cellarId, rackId, handleTag]);
 
   const found   = expected.filter(e => scannedIds.has(e.bottleId));
   const missing = expected.filter(e => !scannedIds.has(e.bottleId));
@@ -73,13 +95,15 @@ function NfcInventoryAudit() {
     return <div style={{ padding: '1.25rem' }}><p>{t('common.loading')}</p></div>;
   }
 
-  const scannerStatusText = !supported
-    ? t('nfc.bottle.scanNotSupported')
-    : scannerError ? t(scannerError)
-    : scanning ? t('nfc.bottle.scanActive')
-    : t('nfc.bottle.scanReady');
+  const scannerStatusText = ios
+    ? t('nfc.bottle.iosBulkInstructions')
+    : !supported
+      ? t('nfc.bottle.scanNotSupported')
+      : scannerError ? t(scannerError)
+      : scanning ? t('nfc.bottle.scanActive')
+      : t('nfc.bottle.scanReady');
 
-  const scannerStatusColor = !supported || scannerError
+  const scannerStatusColor = ios || (!supported || scannerError)
     ? 'var(--color-text-muted)'
     : scanning ? 'var(--color-success)'
     : 'var(--color-text-muted)';

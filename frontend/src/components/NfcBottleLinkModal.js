@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import DialogBox from './DialogBox';
+import { supportsWebNfc, isIOSBrowser } from '../utils/platformDetect';
 
 /**
  * Link a bottle to an NFC tag. On a device that supports Web NFC, the bottle's
@@ -16,12 +18,15 @@ export default function NfcBottleLinkModal({ bottle, onSave, onCancel }) {
   const { t } = useTranslation();
   const [status, setStatus] = useState('idle'); // idle | writing | success | error
   const [errorMsg, setErrorMsg] = useState('');
-  const supportsNfc = typeof window !== 'undefined' && 'NDEFReader' in window;
+  const webNfc = supportsWebNfc();
+  const iosDevice = isIOSBrowser();
 
   const nfcUrl = `${window.location.origin}/nfc/bottle/${bottle?._id}`;
+  // shortcuts:// URL that runs the installed Shortcut with the bottle URL as input.
+  const shortcutLaunchUrl = `shortcuts://run-shortcut?name=${encodeURIComponent('Cellarion Link NFC Tag')}&input=text&text=${encodeURIComponent(nfcUrl)}`;
 
   const handleWrite = async () => {
-    if (!supportsNfc) return;
+    if (!webNfc) return;
     setStatus('writing');
     setErrorMsg('');
     try {
@@ -65,7 +70,8 @@ export default function NfcBottleLinkModal({ bottle, onSave, onCancel }) {
             <strong>URL:</strong> {nfcUrl}
           </div>
 
-          {supportsNfc ? (
+          {webNfc ? (
+            /* ── Android Chrome / Web NFC ──────────────────────────── */
             <>
               <button
                 className="btn btn-primary"
@@ -86,7 +92,26 @@ export default function NfcBottleLinkModal({ bottle, onSave, onCancel }) {
                 </p>
               )}
             </>
+          ) : iosDevice ? (
+            /* ── iOS: use the Shortcuts app ───────────────────────── */
+            <div style={{ fontSize: '0.85rem' }}>
+              <p style={{ margin: '0 0 0.75rem' }}>{t('nfc.bottle.iosWriteTagInstructions')}</p>
+              <a
+                href={shortcutLaunchUrl}
+                className="btn btn-primary"
+                style={{ display: 'block', textAlign: 'center', marginBottom: '0.75rem' }}
+              >
+                {t('nfc.bottle.iosLinkViaShortcut')}
+              </a>
+              <p style={{ margin: 0, color: 'var(--color-text-muted)', fontSize: '0.8rem' }}>
+                {t('nfc.bottle.iosNoShortcut')}{' '}
+                <Link to="/settings/ios-shortcuts" onClick={onCancel} style={{ color: 'var(--color-primary)' }}>
+                  {t('nfc.bottle.iosInstall')}
+                </Link>
+              </p>
+            </div>
           ) : (
+            /* ── Desktop / other browser: manual fallback ─────────── */
             <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>
               <p style={{ margin: '0 0 0.5rem', fontWeight: 600 }}>{t('nfc.notSupported')}</p>
               <p style={{ margin: 0 }}>{t('nfc.bottle.manualInstructions')}</p>
@@ -99,7 +124,7 @@ export default function NfcBottleLinkModal({ bottle, onSave, onCancel }) {
                 {t('nfc.unlink')}
               </button>
             )}
-            {!supportsNfc && !bottle?.rfidTag && (
+            {!webNfc && !iosDevice && !bottle?.rfidTag && (
               <button className="btn btn-primary btn-small" onClick={() => onSave(bottle._id)}>
                 {t('nfc.markAsLinked')}
               </button>

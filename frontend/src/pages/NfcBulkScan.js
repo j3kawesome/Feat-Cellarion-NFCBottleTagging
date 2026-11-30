@@ -1,8 +1,10 @@
-import { useState, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import BulkNfcScanPanel from '../components/BulkNfcScanPanel';
 import { lazy as lazyLoad } from '../utils/lazyWithReload';
+import { isIOSBrowser } from '../utils/platformDetect';
+import { startBulkSession, endBulkSession } from '../utils/nfcBulkSession';
 
 const MoveBottleModal = lazyLoad(() => import('../components/MoveBottleModal'));
 const BulkConsumeModal = lazyLoad(() => import('../components/BulkConsumeModal'));
@@ -28,6 +30,13 @@ function NfcBulkScan() {
   const [action, setAction] = useState(null); // 'move' | 'consume' | 'delete' | 'pick' | null
 
   const selectedIds = scannedBottles.map(b => b.bottleId);
+
+  // On iOS, start the localStorage relay session so each NFC tap returns here.
+  useEffect(() => {
+    if (!isIOSBrowser()) return;
+    startBulkSession({ cellarId, returnPath: `/cellars/${cellarId}/nfc-scan` });
+    return () => endBulkSession();
+  }, [cellarId]);
 
   const handleBottleAdded = (bottle) => {
     setScannedBottles(prev => {

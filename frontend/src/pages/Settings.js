@@ -18,6 +18,7 @@ import AiConnectSection from '../components/AiConnectSection';
 import SelfHostedBridgeSection from '../components/SelfHostedBridgeSection';
 import RegistryConnectionSection from '../components/RegistryConnectionSection';
 import { isHostedOrigin } from '../utils/mcpConnect';
+import { isIOSBrowser } from '../utils/platformDetect';
 import { PASSWORD_POLICY } from '../utils/accountRules';
 import SetPasswordNotice from '../components/SetPasswordNotice';
 import McpActivitySection from '../components/McpActivitySection';
@@ -720,6 +721,17 @@ function Settings() {
           {notifSaved && <span className="settings-saved">{t('settings.savedMsg')}</span>}
         </div>
       </div>
+
+      {/* iOS NFC setup — only shown on iOS browsers where Web NFC is unavailable */}
+      {isIOSBrowser() && (
+        <div className="card settings-card">
+          <h2 className="settings-section-title">{t('nfc.bottle.iosSettings')}</h2>
+          <p className="settings-hint">{t('nfc.bottle.iosSetupIntro')}</p>
+          <Link to="/settings/ios-shortcuts" className="btn btn-secondary btn-small">
+            {t('nfc.bottle.iosInstall')}
+          </Link>
+        </div>
+      )}
 
       <div className="card settings-card">
         <h2 className="settings-section-title">{t('settings.displayPreferences')}</h2>

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import { resolveNfcBottle } from '../api/bottles';
+import { readBulkSession, appendBulkId } from '../utils/nfcBulkSession';
 
 function NfcBottleRedirect() {
   const { t } = useTranslation();
@@ -12,6 +13,15 @@ function NfcBottleRedirect() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // If there's an active iOS bulk-scan session, append this bottle to it
+    // and return to the scan page instead of opening the bottle detail.
+    const session = readBulkSession();
+    if (session) {
+      appendBulkId(bottleId);
+      navigate(session.returnPath, { replace: true });
+      return;
+    }
+
     let cancelled = false;
     (async () => {
       try {

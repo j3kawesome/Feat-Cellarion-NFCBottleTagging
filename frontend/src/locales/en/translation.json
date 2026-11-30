@@ -1860,7 +1860,24 @@
       "bulkScanTitle": "Scan Bottles",
       "bulkScanDescription": "Hold your phone near each bottle's NFC sticker. Scanned bottles are added to your selection.",
       "addToSelection": "Add to Selection",
-      "doneScanning": "Done Scanning"
+      "doneScanning": "Done Scanning",
+      "iosLinkViaShortcut": "Link via Shortcut",
+      "iosWriteTagInstructions": "Tap the button below, then hold your iPhone near the NFC sticker when the Shortcut prompts you.",
+      "iosNoShortcut": "Don't have the Shortcut yet?",
+      "iosInstall": "Install the Cellarion Shortcut",
+      "iosBulkInstructions": "Tap each bottle's NFC sticker. After each tap, Safari will open briefly and return you here with the bottle added to your list.",
+      "iosNfcBackgroundOnly": "iPhone can read Cellarion tags natively — just tap a sticker with your phone unlocked and Safari opens the bottle directly. No app needed.",
+      "iosSettings": "iPhone NFC setup",
+      "iosSetupTitle": "iPhone NFC Setup",
+      "iosSetupIntro": "iPhone doesn't support writing NFC tags directly from a web page. Install the free Cellarion Shortcut once, and you'll be able to link tags from any bottle's detail page.",
+      "iosStep1Title": "Step 1 — Enable Untrusted Shortcuts",
+      "iosUntrustedToggle": "On your iPhone, go to Settings → Shortcuts → turn on \"Allow Untrusted Shortcuts\". If the toggle isn't visible yet, open the Shortcuts app and run any existing shortcut first, then come back.",
+      "iosStep2Title": "Step 2 — Install the Shortcut",
+      "iosStep2Body": "Tap the button below. iOS will ask you to review and add the shortcut to the Shortcuts app.",
+      "iosStep3Title": "Step 3 — Try it",
+      "iosStep3Body": "Open any bottle's detail page, tap ⋮ → 📡 Link NFC Tag, then tap \"Link via Shortcut\". Hold your iPhone over an NTAG213 sticker when prompted.",
+      "iosSaving": "Saving tag link…",
+      "iosConflictHint": "This NFC sticker is already linked to another bottle. Open that bottle and unlink the tag there first."
     }
   },
   "room": {

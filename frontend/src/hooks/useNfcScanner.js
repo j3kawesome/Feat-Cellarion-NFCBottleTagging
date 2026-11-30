@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { supportsWebNfc } from '../utils/platformDetect';
 
 const DEBOUNCE_MS = 1500;
 
@@ -19,7 +20,7 @@ const DEBOUNCE_MS = 1500;
  *   error     — string message if permission denied or NFC unavailable, null otherwise
  */
 export function useNfcScanner({ active, onTag }) {
-  const supported = typeof window !== 'undefined' && 'NDEFReader' in window;
+  const supported = supportsWebNfc();
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState(null);
   const lastTagRef = useRef(null);   // { id: string, at: number }

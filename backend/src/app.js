@@ -93,6 +93,7 @@ const climateRoute = require('./routes/climate');
 const mcpRoute = require('./routes/mcp');
 const mcpOAuthRoute = require('./routes/mcpOAuth');
 const wellKnownOAuthRoute = require('./routes/wellKnownOAuth');
+const iosShortcutsRoute = require('./routes/iosShortcuts');
 const rateLimitsConfig = require('./config/rateLimits');
 const { logAudit, logger } = require('./services/audit');
 const { drainingConnectionClose } = require('./services/shutdown');
@@ -351,6 +352,8 @@ app.use('/api/uploads', uploadsGuard, express.static('/app/uploads', { setHeader
 
 // Routes
 app.use('/api/health', healthRoute);
+// iOS Shortcuts — public, no auth needed; file contains no secrets.
+app.use('/api/ios-shortcuts', iosShortcutsRoute);
 // The public API contract (openapi/document.js), for /developers and tools.
 app.use('/api/openapi.json', openapiRoute);
 app.use('/api/site', siteRoute);
