@@ -76,7 +76,6 @@ const NfcRedirect          = lazy(() => import('./pages/NfcRedirect'));
 const NfcBottleRedirect    = lazy(() => import('./pages/NfcBottleRedirect'));
 const NfcBulkScan          = lazy(() => import('./pages/NfcBulkScan'));
 const NfcInventoryAudit    = lazy(() => import('./pages/NfcInventoryAudit'));
-const NfcWriteConfirm      = lazy(() => import('./pages/NfcWriteConfirm'));
 const IosShortcutsSetup    = lazy(() => import('./pages/IosShortcutsSetup'));
 const Wishlist             = lazy(() => import('./pages/Wishlist'));
 const AddToWishlist        = lazy(() => import('./pages/AddToWishlist'));
@@ -510,16 +509,6 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <Layout><NfcInventoryAudit /></Layout>
-            </ProtectedRoute>
-          }
-        />
-
-        {/* iOS NFC: callback after the Shortcut writes a tag */}
-        <Route
-          path="/nfc/written/:bottleId"
-          element={
-            <ProtectedRoute>
-              <Layout><NfcWriteConfirm /></Layout>
             </ProtectedRoute>
           }
         />

@@ -9,16 +9,10 @@ const router = express.Router();
 // The callback URL in the shortcut is derived from the request origin / FRONTEND_URL
 // so a self-hosted install generates a file pointing at its own host.
 router.get('/link-nfc-tag.shortcut', (req, res) => {
-  const host =
-    req.headers.origin ||
-    process.env.FRONTEND_URL ||
-    `${req.protocol}://${req.get('host')}`;
-
-  const plist = generateWriteNfcShortcut(host.replace(/\/$/, ''));
-
+  const plistXml = generateWriteNfcShortcut();
   res.set('Content-Type', 'application/x-shortcut');
   res.set('Content-Disposition', 'attachment; filename="Cellarion-Link-NFC-Tag.shortcut"');
-  res.send(plist);
+  res.send(plistXml);
 });
 
 module.exports = router;

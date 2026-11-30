@@ -1,18 +1,10 @@
 /**
  * Tests for GET /api/ios-shortcuts/link-nfc-tag.shortcut
- *
- * Verifies:
- *  - Public endpoint (no auth required)
- *  - Correct Content-Type header
- *  - Valid XML plist in the body
- *  - Workflow contains the four expected action identifiers in order
- *  - Callback URL in the openurl action matches FRONTEND_URL env var
  */
 
 const express = require('express');
 const http = require('http');
 
-// plist is used both by the service and to parse the response in assertions.
 let plist;
 try { plist = require('plist'); } catch { plist = null; }
 
@@ -44,8 +36,6 @@ function getShortcut(app, path = '/api/ios-shortcuts/link-nfc-tag.shortcut', hea
 }
 
 const EXPECTED_ACTIONS = [
-  'is.workflow.actions.gettext',
-  'is.workflow.actions.text.split',
   'is.workflow.actions.writenfc',
   'is.workflow.actions.openurl',
 ];
@@ -67,13 +57,13 @@ describe('GET /api/ios-shortcuts/link-nfc-tag.shortcut', () => {
   });
 
   test('body is parseable plist XML', () => {
-    if (!plist) return; // skip if plist package not installed yet
+    if (!plist) return;
     return getShortcut(buildApp()).then(({ body }) => {
       expect(() => plist.parse(body)).not.toThrow();
     });
   });
 
-  test('workflow contains the four expected actions in order', () => {
+  test('workflow contains exactly the two expected actions in order', () => {
     if (!plist) return;
     return getShortcut(buildApp()).then(({ body }) => {
       const workflow = plist.parse(body);
@@ -82,32 +72,29 @@ describe('GET /api/ios-shortcuts/link-nfc-tag.shortcut', () => {
     });
   });
 
-  test('callback URL in openurl action uses FRONTEND_URL env', () => {
+  test('writenfc action references ExtensionInput', () => {
     if (!plist) return;
-    const original = process.env.FRONTEND_URL;
-    process.env.FRONTEND_URL = 'https://test.example.com';
     return getShortcut(buildApp()).then(({ body }) => {
-      process.env.FRONTEND_URL = original;
       const workflow = plist.parse(body);
-      const actions = workflow.WFWorkflowActions || [];
-      const openUrl = actions.find(a => a.WFWorkflowActionIdentifier === 'is.workflow.actions.openurl');
-      expect(openUrl).toBeDefined();
-      const urlStr = openUrl.WFWorkflowActionParameters?.WFURLActionURL?.Value?.string || '';
-      expect(urlStr).toContain('https://test.example.com');
-      expect(urlStr).toContain('/nfc/written/');
+      const writeAction = workflow.WFWorkflowActions.find(
+        a => a.WFWorkflowActionIdentifier === 'is.workflow.actions.writenfc'
+      );
+      expect(writeAction).toBeDefined();
+      const payload = writeAction.WFWorkflowActionParameters?.WFNFCPayload;
+      expect(payload?.Value?.Type).toBe('ExtensionInput');
     });
   });
 
-  test('callback URL uses request Origin header when present', () => {
+  test('openurl action URL contains ?linked=1', () => {
     if (!plist) return;
-    return getShortcut(buildApp(), '/api/ios-shortcuts/link-nfc-tag.shortcut', {
-      origin: 'https://my-cellar.example.org',
-    }).then(({ body }) => {
+    return getShortcut(buildApp()).then(({ body }) => {
       const workflow = plist.parse(body);
-      const actions = workflow.WFWorkflowActions || [];
-      const openUrl = actions.find(a => a.WFWorkflowActionIdentifier === 'is.workflow.actions.openurl');
-      const urlStr = openUrl?.WFWorkflowActionParameters?.WFURLActionURL?.Value?.string || '';
-      expect(urlStr).toContain('https://my-cellar.example.org');
+      const openAction = workflow.WFWorkflowActions.find(
+        a => a.WFWorkflowActionIdentifier === 'is.workflow.actions.openurl'
+      );
+      expect(openAction).toBeDefined();
+      const urlStr = openAction.WFWorkflowActionParameters?.WFURLActionURL?.Value?.string || '';
+      expect(urlStr).toContain('?linked=1');
     });
   });
 });
