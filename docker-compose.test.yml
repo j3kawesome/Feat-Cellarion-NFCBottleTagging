@@ -1,0 +1,50 @@
+# Test environment for the NFC bottle-tagging branch on a plain Linux host.
+# No Traefik, no external network, no TLS required.
+#
+# Usage:
+#   cp .env.test .env          # fill in JWT_SECRET and MEILI_MASTER_KEY
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml up --build
+#
+# The app will be reachable at http://<host-ip>:8080
+# NFC tag URLs will be written as http://<host-ip>:8080/nfc/bottle/<id>
+# Set HOST_IP below (or in .env) to match your machine's LAN address so that
+# NFC stickers written from a phone resolve correctly on the same network.
+
+services:
+
+  # ── expose the frontend on port 8080 (non-root; avoids needing port 80) ──
+  frontend:
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    # Pass the host address so share links and NFC URLs contain the right origin.
+    build:
+      context: ./frontend
+      args:
+        APP_VERSION: nfc-test
+        VITE_SITE_URL: "http://${HOST_IP:-localhost}:${HOST_PORT:-8080}"
+        VITE_UMAMI_URL: ""
+        VITE_UMAMI_WEBSITE_ID: ""
+    environment:
+      # Allow any host (this is a private test box, not a public install).
+      - CELLARION_INDEXABLE_HOST=
+
+  # ── expose the backend directly for debugging ──
+  backend:
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      # Plain HTTP — the refresh cookie must NOT carry the Secure flag or
+      # logins will silently fail on http://.
+      - COOKIE_SECURE=false
+      - FRONTEND_URL=http://${HOST_IP:-localhost}:${HOST_PORT:-8080}
+      - BACKEND_URL=http://${HOST_IP:-localhost}:${HOST_PORT:-8080}
+
+  # ── no Traefik network needed ──
+  # The base compose.yml declares `networks: web: external: true` on the
+  # frontend service. We shadow that here with an inline network so Docker
+  # does not error when the external `web` network doesn't exist.
+  # (Docker Compose merges network declarations; the override wins.)
+
+networks:
+  web:
+    external: false
