@@ -157,7 +157,7 @@ function NfcInventoryAudit() {
           </h2>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
             {found.map(e => (
-              <li key={e.bottleId} style={{ padding: '0.4rem 0.5rem', background: 'rgba(var(--color-success-rgb, 25,135,84), 0.07)', borderRadius: 'var(--radius-sm)', fontSize: '0.85rem' }}>
+              <li key={e.bottleId} style={{ padding: '0.4rem 0.5rem', background: 'rgba(25,135,84, 0.07)', borderRadius: 'var(--radius-sm)', fontSize: '0.85rem' }}>
                 ✓ {e.wineName || '—'}{e.vintage ? ` · ${e.vintage}` : ''}
               </li>
             ))}
